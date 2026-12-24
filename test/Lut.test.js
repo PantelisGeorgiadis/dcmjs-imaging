@@ -114,7 +114,8 @@ describe('Lut', () => {
 
     for (let i = -random; i <= random; i++) {
       const value = Math.trunc(
-        ((i - windowLevel2.getLevel()) / windowLevel2.getWindow()) * lut.getMaximumOutputValue() +
+        ((i - windowLevel2.getLevel()) / windowLevel2.getWindow() + 0.5) *
+          lut.getMaximumOutputValue() +
           lut.getMinimumOutputValue()
       );
       if (value <= lut.getMinimumOutputValue()) {
@@ -128,6 +129,15 @@ describe('Lut', () => {
 
       expect(lut.getValue(i)).to.be.eq(value);
     }
+  });
+
+  it('should map the whole window to the output range for VoiLut (LINEAR_EXACT)', () => {
+    const lut = new VoiLut(new WindowLevel(200, 100), 'LINEAR_EXACT');
+    lut.recalculate();
+
+    expect([-50, 0, 50, 100, 150, 200, 250].map((v) => lut.getValue(v))).to.deep.eq([
+      0, 0, 63, 127, 191, 255, 255,
+    ]);
   });
 
   it('should return the correct values for VoiLut (SIGMOID)', () => {
