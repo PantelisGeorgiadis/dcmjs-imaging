@@ -760,9 +760,9 @@ class Pixel {
 
     // Adjust the scaling parameters when rescale slope is close to zero
     const slopeThreshold = 0.1;
-    if (this.rescaleSlope && this.rescaleSlope < slopeThreshold) {
+    if (this.rescaleSlope && Math.abs(this.rescaleSlope) < slopeThreshold) {
       const slope = this.rescaleSlope;
-      const amp = 1.0 / this.rescaleSlope;
+      const amp = 1.0 / Math.abs(this.rescaleSlope);
       this.rescaleSlope *= amp;
       this.rescaleIntercept *= amp;
 

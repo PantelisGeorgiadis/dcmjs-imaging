@@ -1307,4 +1307,31 @@ describe('DicomImage', () => {
       p++;
     }
   });
+
+  it('should correctly render images with a negative rescale slope', () => {
+    const render = (elements) => {
+      const image = createImageFromPixelData(
+        3,
+        1,
+        8,
+        8,
+        1,
+        PixelRepresentation.Unsigned,
+        PhotometricInterpretation.Monochrome2,
+        Uint8Array.from([0, 100, 200]).buffer,
+        TransferSyntax.ExplicitVRLittleEndian
+      );
+      Object.assign(image.getElements(), elements);
+
+      return Array.from(new Uint8Array(image.render().pixels)).filter((_, i) => i % 4 === 0);
+    };
+
+    const window = { WindowCenter: 100, WindowWidth: 200 };
+    expect(render({ RescaleSlope: 1, RescaleIntercept: 0, ...window })).to.deep.eq([0, 128, 255]);
+    expect(render({ RescaleSlope: -1, RescaleIntercept: 200, ...window })).to.deep.eq([
+      255, 128, 0,
+    ]);
+    expect(render({ RescaleSlope: -1, RescaleIntercept: 200 })).to.deep.eq([255, 128, 0]);
+    expect(render({ RescaleSlope: -0.05, RescaleIntercept: 10 })).to.deep.eq([255, 128, 0]);
+  });
 });
