@@ -270,7 +270,7 @@ class VoiLut extends Lut {
         Math.max(
           this.getMinimumOutputValue(),
           Math.trunc(
-            ((input - this.windowCenter) / this.windowWidth) * this.getMaximumOutputValue() +
+            ((input - this.windowCenter) / this.windowWidth + 0.5) * this.getMaximumOutputValue() +
               this.getMinimumOutputValue()
           )
         )
